@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>몰 계산기 🧪</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            width: 100%;
+            max-width: 550px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 26px;
+            font-weight: bold;
+            color: #4a4a8a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: #667eea;
+        }
+
+        select {
+            cursor: pointer;
+            background: white;
+        }
+
+        .divider {
+            border: none;
+            border-top: 2px dashed #e8e8e8;
+            margin: 20px 0;
+        }
+
+        .calc-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .calc-block {
+            margin-bottom: 12px;
+        }
+
+        .calc-btn {
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .calc-block.open .calc-btn {
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .btn-particles {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        .btn-molar {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .btn-volume {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+        }
+
+        .calc-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .calc-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.4s ease, padding 0.3s ease, opacity 0.3s ease;
+            opacity: 0;
+            border: 2px solid transparent;
+            border-top: none;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            padding: 0 16px;
+        }
+
+        .result-box.show {
+            max-height: 300px;
+            opacity: 1;
+            padding: 16px;
+        }
+
+        .result-particles {
+            border-color: #f5576c;
+            background: #fff5f8;
+        }
+
+        .result-molar {
+            border-color: #4facfe;
+            background: #f0faff;
+        }
+
+        .result-volume {
+            border-color: #43e97b;
+            background: #f0fff6;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+
+        .result-formula {
+            font-size: 12px;
+            color: #888;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+
+        /* 확인 버튼 - 입력 영역 바로 아래 하나만 */
+        .btn-confirm-wrap {
+            margin-bottom: 16px;
+        }
+
+        .btn-confirm-global {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+            color: white;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-confirm-global:hover {
+            filter: brightness(1.07);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .btn-confirm-global:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-reset:active {
+            transform: translateY(0);
+        }
+
+        .info-box {
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 12px;
+            color: #7a6000;
+            line-height: 1.8;
+            margin-bottom: 18px;
+        }
+
+        .error-msg {
+            color: #e74c3c;
+            font-size: 13px;
+            padding: 8px 10px;
+            background: #ffeaea;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        /* 업데이트 애니메이션 */
+        @keyframes flashUpdate {
+            0%   { opacity: 0.3; transform: scale(0.98); }
+            100% { opacity: 1;   transform: scale(1); }
+        }
+
+        .flash {
+            animation: flashUpdate 0.35s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="title">🧪 몰(mol) 계산기</div>
+    <div class="subtitle">고등학교 2학년 화학 | 물질의 양 계산</div>
+
+    <div class="info-box">
+        📌 <strong>아보가드로수</strong> : 6.02 × 10²³ /mol<br>
+        📌 <strong>표준 상태(STP)</strong> : 0°C, 1기압 → 기체 1mol = 22.4 L<br>
+        📌 <strong>몰질량</strong> : 원소 주기율표 기준 (g/mol)
+    </div>
+
+    <!-- 입력 영역 -->
+    <div class="input-group">
+        <div class="section-title">① 물질의 양(mol) 입력</div>
+        <input type="number" id="molInput" placeholder="예: 2  (단위: mol)" min="0" step="any">
+    </div>
+
+    <div class="input-group">
+        <div class="section-title">② 물질 종류 선택</div>
+        <select id="substanceSelect">
+            <option value="">-- 물질을 선택하세요 --</option>
+            <optgroup label="단원소 물질">
+                <option value="H"   data-molar="1"    data-gas="true">수소 원자 (H) - 1 g/mol</option>
+                <option value="He"  data-molar="4"    data-gas="true">헬륨 (He) - 4 g/mol</option>
+                <option value="C"   data-molar="12"   data-gas="false">탄소 (C) - 12 g/mol</option>
+                <option value="N"   data-molar="14"   data-gas="true">질소 원자 (N) - 14 g/mol</option>
+                <option value="O"   data-molar="16"   data-gas="true">산소 원자 (O) - 16 g/mol</option>
+                <option value="Na"  data-molar="23"   data-gas="false">나트륨 (Na) - 23 g/mol</option>
+                <option value="Mg"  data-molar="24"   data-gas="false">마그네슘 (Mg) - 24 g/mol</option>
+                <option value="Al"  data-molar="27"   data-gas="false">알루미늄 (Al) - 27 g/mol</option>
+                <option value="S"   data-molar="32"   data-gas="false">황 (S) - 32 g/mol</option>
+                <option value="Cl"  data-molar="35.5" data-gas="true">염소 원자 (Cl) - 35.5 g/mol</option>
+                <option value="K"   data-molar="39"   data-gas="false">칼륨 (K) - 39 g/mol</option>
+                <option value="Ca"  data-molar="40"   data-gas="false">칼슘 (Ca) - 40 g/mol</option>
+                <option value="Fe"  data-molar="56"   data-gas="false">철 (Fe) - 56 g/mol</option>
+                <option value="Cu"  data-molar="64"   data-gas="false">구리 (Cu) - 64 g/mol</option>
+                <option value="Zn"  data-molar="65"   data-gas="false">아연 (Zn) - 65 g/mol</option>
+            </optgroup>
+            <optgroup label="이원자 분자 (기체)">
+                <option value="H2"  data-molar="2"    data-gas="true">수소 (H₂) - 2 g/mol</option>
+                <option value="N2"  data-molar="28"   data-gas="true">질소 (N₂) - 28 g/mol</option>
+                <option value="O2"  data-molar="32"   data-gas="true">산소 (O₂) - 32 g/mol</option>
+                <option value="F2"  data-molar="38"   data-gas="true">불소 (F₂) - 38 g/mol</option>
+                <option value="Cl2" data-molar="71"   data-gas="true">염소 (Cl₂) - 71 g/mol</option>
+                <option value="HCl" data-molar="36.5" data-gas="true">염화수소 (HCl) - 36.5 g/mol</option>
+                <option value="CO"  data-molar="28"   data-gas="true">일산화탄소 (CO) - 28 g/mol</option>
+                <option value="NO"  data-molar="30"   data-gas="true">일산화질소 (NO) - 30 g/mol</option>
+            </optgroup>
+            <optgroup label="다원자 분자">
+                <option value="H2O"     data-molar="18"   data-gas="false">물 (H₂O) - 18 g/mol</option>
+                <option value="CO2"     data-molar="44"   data-gas="true">이산화탄소 (CO₂) - 44 g/mol</option>
+                <option value="NH3"     data-molar="17"   data-gas="true">암모니아 (NH₃) - 17 g/mol</option>
+                <option value="CH4"     data-molar="16"   data-gas="true">메테인 (CH₄) - 16 g/mol</option>
+                <option value="SO2"     data-molar="64"   data-gas="true">이산화황 (SO₂) - 64 g/mol</option>
+                <option value="SO3"     data-molar="80"   data-gas="true">삼산화황 (SO₃) - 80 g/mol</option>
+                <option value="NO2"     data-molar="46"   data-gas="true">이산화질소 (NO₂) - 46 g/mol</option>
+                <option value="H2SO4"   data-molar="98"   data-gas="false">황산 (H₂SO₄) - 98 g/mol</option>
+                <option value="HNO3"    data-molar="63"   data-gas="false">질산 (HNO₃) - 63 g/mol</option>
+                <option value="NaOH"    data-molar="40"   data-gas="false">수산화나트륨 (NaOH) - 40 g/mol</option>
+                <option value="NaCl"    data-molar="58.5" data-gas="false">염화나트륨 (NaCl) - 58.5 g/mol</option>
+                <option value="CaCO3"   data-molar="100"  data-gas="false">탄산칼슘 (CaCO₃) - 100 g/mol</option>
+                <option value="C6H12O6" data-molar="180"  data-gas="false">포도당 (C₆H₁₂O₆) - 180 g/mol</option>
+            </optgroup>
+        </select>
+    </div>
+
+    <div class="error-msg" id="errorMsg">⚠️ 물질의 양(mol)과 물질 종류를 모두 입력해 주세요!</div>
+
+    <!-- 확인 버튼 (전체 공통 하나) -->
+    <div class="btn-confirm-wrap">
+        <button class="btn-confirm-global" onclick="confirmAll()">
+            ✔ 확인 (열린 결과 모두 업데이트)
+        </button>
+    </div>
+
+    <hr class="divider">
+
+    <div class="calc-title">③ 구하고 싶은 값을 선택하세요</div>
+
+    <!-- 입자 수 블록 -->
+    <div class="calc-block" id="block-particles">
+        <button class="calc-btn btn-particles" onclick="toggle('particles')">
+            🔬 입자 수 계산 (개)
+        </button>
+        <div class="result-box result-particles" id="result-particles">
+            <div class="result-label"   id="label-particles"></div>
+            <div class="result-value"   id="value-particles"></div>
+            <div class="result-formula" id="formula-particles"></div>
+        </div>
+    </div>
+
+    <!-- 몰질량(질량) 블록 -->
+    <div class="calc-block" id="block-molar">
+        <button class="calc-btn btn-molar" onclick="toggle('molar')">
+            ⚖️ 몰질량으로 질량 계산 (g)
+        </button>
+        <div class="result-box result-molar" id="result-molar">
+            <div class="result-label"   id="label-molar"></div>
+            <div class="result-value"   id="value-molar"></div>
+            <div class="result-formula" id="formula-molar"></div>
+        </div>
+    </div>
+
+    <!-- 기체 부피 블록 -->
+    <div class="calc-block" id="block-volume">
+        <button class="calc-btn btn-volume" onclick="toggle('volume')">
+            💨 기체의 부피 계산 (0°C, 1기압, L)
+        </button>
+        <div class="result-box result-volume" id="result-volume">
+            <div class="result-label"   id="label-volume"></div>
+            <div class="result-value"   id="value-volume"></div>
+            <div class="result-formula" id="formula-volume"></div>
+        </div>
+    </div>
+
+    <!-- 초기화 버튼 -->
+    <button class="btn-reset" onclick="resetAll()">
+        🔄 초기화 (새로 계산하기)
+    </button>
+
+</div>
+
+<script>
+    const openState = { particles: false, molar: false, volume: false };
+
+    // 개별 버튼 토글
+    function toggle(type) {
+        const molVal = parseFloat(document.getElementById('molInput').value);
+        const select = document.getElementById('substanceSelect');
+        const errorMsg = document.getElementById('errorMsg');
+
+        if (!molVal || molVal <= 0 || select.value === '') {
+            errorMsg.style.display = 'block';
+            return;
+        }
+        errorMsg.style.display = 'none';
+
+        if (openState[type]) {
+            // 이미 열려있으면 닫기
+            document.getElementById(`result-${type}`).classList.remove('show');
+            document.getElementById(`block-${type}`).classList.remove('open');
+            openState[type] = false;
+        } else {
+            // 닫혀있으면 계산 후 열기
+            fillResult(type, molVal, select);
+            document.getElementById(`result-${type}`).classList.add('show');
+            document.getElementById(`block-${type}`).classList.add('open');
+            openState[type] = true;
+        }
+    }
+
+    // 확인 버튼: 열려있는 모든 결과를 한 번에 재계산
+    function confirmAll() {
+        const molVal = parseFloat(document.getElementById('molInput').value);
+        const select = document.getElementById('substanceSelect');
+        const errorMsg = document.getElementById('errorMsg');
+
+        if (!molVal || molVal <= 0 || select.value === '') {
+            errorMsg.style.display = 'block';
+            return;
+        }
+        errorMsg.style.display = 'none';
+
+        ['particles', 'molar', 'volume'].forEach(type => {
+            if (openState[type]) {
+                fillResult(type, molVal, select);
+
+                // 업데이트 애니메이션
+                const box = document.getElementById(`result-${type}`);
+                box.classList.remove('flash');
+                void box.offsetWidth; // reflow
+                box.classList.add('flash');
+            }
+        });
+    }
+
+    // 실제 계산 및 결과 채우기
+    function fillResult(type, molVal, select) {
+        const selectedOption = select.options[select.selectedIndex];
+        const molarMass      = parseFloat(selectedOption.getAttribute('data-molar'));
+        const isGas          = selectedOption.getAttribute('data-gas') === 'true';
+        const substanceName  = selectedOption.text.split(' - ')[0];
+
+        const AVOGADRO     = 6.02e23;
+        const MOLAR_VOLUME = 22.4;
+
+        const labelEl   = document.getElementById(`label-${type}`);
+        const valueEl   = document.getElementById(`value-${type}`);
+        const formulaEl = document.getElementById(`formula-${type}`);
+
+        if (type === 'particles') {
+            const particles       = molVal * AVOGADRO;
+            labelEl.textContent   = `🔬 ${substanceName} ${molVal} mol의 입자 수`;
+            valueEl.textContent   = formatScientific(particles) + ' 개';
+            valueEl.style.color   = '#c0392b';
+            formulaEl.textContent =
+                `계산식: ${molVal} mol × 6.02×10²³ /mol\n= ${formatScientific(particles)} 개`;
+
+        } else if (type === 'molar') {
+            const mass            = molVal * molarMass;
+            labelEl.textContent   = `⚖️ ${substanceName} ${molVal} mol의 질량`;
+            valueEl.textContent   = formatNumber(mass) + ' g';
+            valueEl.style.color   = '#1a6fa8';
+            formulaEl.textContent =
+                `계산식: ${molVal} mol × ${molarMass} g/mol\n= ${formatNumber(mass)} g`;
+
+        } else if (type === 'volume') {
+            if (!isGas) {
+                labelEl.textContent   = `⚠️ ${substanceName}`;
+                valueEl.textContent   = '기체가 아닙니다';
+                valueEl.style.color   = '#e74c3c';
+                formulaEl.textContent =
+                    '이 물질은 표준 상태(0°C, 1기압)에서\n기체 상태가 아니므로\n22.4 L/mol 공식을 적용할 수 없습니다.';
+            } else {
+                const volume          = molVal * MOLAR_VOLUME;
+                labelEl.textContent   = `💨 ${substanceName} ${molVal} mol의 부피 (0°C, 1기압)`;
+                valueEl.textContent   = formatNumber(volume) + ' L';
+                valueEl.style.color   = '#1a7a4a';
+                formulaEl.textContent =
+                    `계산식: ${molVal} mol × 22.4 L/mol\n= ${formatNumber(volume)} L`;
+            }
+        }
+    }
+
+    // 전체 초기화
+    function resetAll() {
+        document.getElementById('molInput').value = '';
+        document.getElementById('substanceSelect').value = '';
+        document.getElementById('errorMsg').style.display = 'none';
+        ['particles', 'molar', 'volume'].forEach(type => {
+            document.getElementById(`result-${type}`).classList.remove('show', 'flash');
+            document.getElementById(`block-${type}`).classList.remove('open');
+            openState[type] = false;
+        });
+    }
+
+    function formatNumber(num) {
+        if (Number.isInteger(num)) return num.toString();
+        return parseFloat(num.toFixed(4)).toString();
+    }
+
+    function formatScientific(num) {
+        if (num === 0) return '0';
+        const exp  = Math.floor(Math.log10(Math.abs(num)));
+        const coef = num / Math.pow(10, exp);
+        return `${parseFloat(coef.toFixed(4))}×10^${exp}`;
+    }
+</script>
+
+</body>
+</html>
